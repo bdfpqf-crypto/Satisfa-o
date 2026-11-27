@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesquisa de Satisfação</title>
+  <style>
+    :root {
+      --bg-gradient-start: #eef2ff;
+      --bg-gradient-end: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #a7f3d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: linear-gradient(145deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.04);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      margin-bottom: 24px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .required-mark {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .optional-tag {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    /* Campo 1: Notas 1 a 5 */
+    .rating-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .rating-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 6px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      color: var(--text-main);
+    }
+
+    .rating-btn:hover {
+      border-color: #a5b4fc;
+      background: #fafbff;
+      transform: translateY(-1px);
+    }
+
+    .rating-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .rating-emoji {
+      font-size: 1.45rem;
+      line-height: 1.1;
+    }
+
+    .rating-num {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .rating-caption {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .rating-btn.selected .rating-num,
+    .rating-btn.selected .rating-caption {
+      color: var(--primary-hover);
+    }
+
+    /* Campo 2: Recomendaria */
+    .recommend-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      padding: 12px 16px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: #a5b4fc;
+      background: #fafbff;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    /* Campo 3: Comentário */
+    textarea {
+      width: 100%;
+      min-height: 104px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      resize: vertical;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    /* Botão principal */
+    .submit-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--primary);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, opacity 0.16s ease, transform 0.08s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error-banner {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* Tela de agradecimento */
+    .thank-you {
+      display: none;
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .thank-you.visible {
+      display: block;
+    }
+
+    .thank-you-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .thank-you h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .thank-you p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .secondary-btn {
+      display: inline-block;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary-hover);
+      background: var(--primary-soft);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .secondary-btn:hover {
+      background: #e0e7ff;
+      border-color: #a5b4fc;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 24px 18px;
+        border-radius: 16px;
+      }
+
+      .header h1 {
+        font-size: 1.4rem;
+      }
+
+      .rating-grid {
+        gap: 6px;
+      }
+
+      .rating-btn {
+        padding: 10px 4px;
+        border-radius: 12px;
+      }
+
+      .rating-emoji {
+        font-size: 1.25rem;
+      }
+
+      .rating-caption {
+        font-size: 0.62rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="formContainer">
+      <header class="header">
+        <h1>Pesquisa de Satisfação</h1>
+        <p>Sua opinião é muito importante para nós!</p>
+      </header>
+
+      <form id="surveyForm" novalidate>
+        <!-- Campo 1: Nota de 1 a 5 -->
+        <div class="field-group">
+          <span class="field-label">
+            Como você avalia a sua experiência?<span class="required-mark">*</span>
+          </span>
+          <div class="rating-grid" role="group" aria-label="Avaliação de 1 a 5">
+            <button type="button" class="rating-btn" data-rating="1" aria-pressed="false">
+              <span class="rating-emoji" aria-hidden="true">😠</span>
+              <span class="rating-num">1</span>
+              <span class="rating-caption">Muito Ruim</span>
+            </button>
+            <button type="button" class="rating-btn" data-rating="2" aria-pressed="false">
+              <span class="rating-emoji" aria-hidden="true">🙁</span>
+              <span class="rating-num">2</span>
+              <span class="rating-caption">Ruim</span>
+            </button>
+            <button type="button" class="rating-btn" data-rating="3" aria-pressed="false">
+              <span class="rating-emoji" aria-hidden="true">😐</span>
+              <span class="rating-num">3</span>
+              <span class="rating-caption">Regular</span>
+            </button>
+            <button type="button" class="rating-btn" data-rating="4" aria-pressed="false">
+              <span class="rating-emoji" aria-hidden="true">🙂</span>
+              <span class="rating-num">4</span>
+              <span class="rating-caption">Bom</span>
+            </button>
+            <button type="button" class="rating-btn" data-rating="5" aria-pressed="false">
+              <span class="rating-emoji" aria-hidden="true">🤩</span>
+              <span class="rating-num">5</span>
+              <span class="rating-caption">Excelente</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo 2: Recomendaria -->
+        <div class="field-group">
+          <span class="field-label">
+            Você recomendaria para um amigo?<span class="required-mark">*</span>
+          </span>
+          <div class="recommend-group" role="group" aria-label="Você recomendaria para um amigo?">
+            <button type="button" class="choice-btn" data-recommend="Sim" aria-pressed="false">
+              Sim
+            </button>
+            <button type="button" class="choice-btn" data-recommend="Não" aria-pressed="false">
+              Não
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo 3: Comentário opcional -->
+        <div class="field-group">
+          <label for="comentario" class="field-label">
+            Deixe um comentário ou sugestão<span class="optional-tag">(opcional)</span>
+          </label>
+          <textarea
+            id="comentario"
+            name="comentario"
+            placeholder="Conte o que você mais gostou ou como podemos melhorar..."
+          ></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">Enviar Avaliação</button>
+
+        <div id="errorBanner" class="error-banner" role="alert"></div>
+      </form>
+    </div>
+
+    <!-- Tela de confirmação -->
+    <section id="thankYouContainer" class="thank-you" aria-live="polite">
+      <div class="thank-you-icon" aria-hidden="true">✓</div>
+      <h2>Obrigado pela sua avaliação!</h2>
+      <p>Sua resposta foi enviada com sucesso. Agradecemos por compartilhar sua opinião.</p>
+      <button type="button" id="newResponseBtn" class="secondary-btn">
+        Enviar nova resposta
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbwA9LheBOduN-1AC2ywgB4Uk513zhycgmfpwPB82AFyj90RbNZPixrrM5Crw6eDR4uniA/exec";
+
+    const formContainer = document.getElementById("formContainer");
+    const thankYouContainer = document.getElementById("thankYouContainer");
+    const surveyForm = document.getElementById("surveyForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const newResponseBtn = document.getElementById("newResponseBtn");
+    const errorBanner = document.getElementById("errorBanner");
+    const comentarioInput = document.getElementById("comentario");
+
+    const ratingButtons = document.querySelectorAll(".rating-btn");
+    const recommendButtons = document.querySelectorAll(".choice-btn");
+
+    let selectedRating = null;
+    let selectedRecommend = null;
+
+    function showError(message) {
+      errorBanner.textContent = message;
+      errorBanner.classList.add("visible");
+    }
+
+    function clearError() {
+      errorBanner.textContent = "";
+      errorBanner.classList.remove("visible");
+    }
+
+    ratingButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRating = Number(btn.dataset.rating);
+        ratingButtons.forEach((b) => {
+          const isSelected = Number(b.dataset.rating) === selectedRating;
+          b.classList.toggle("selected", isSelected);
+          b.setAttribute("aria-pressed", String(isSelected));
+        });
+        clearError();
+      });
+    });
+
+    recommendButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedRecommend = btn.dataset.recommend;
+        recommendButtons.forEach((b) => {
+          const isSelected = b.dataset.recommend === selectedRecommend;
+          b.classList.toggle("selected", isSelected);
+          b.setAttribute("aria-pressed", String(isSelected));
+        });
+        clearError();
+      });
+    });
+
+    function resetForm() {
+      selectedRating = null;
+      selectedRecommend = null;
+      surveyForm.reset();
+
+      ratingButtons.forEach((b) => {
+        b.classList.remove("selected");
+        b.setAttribute("aria-pressed", "false");
+      });
+
+      recommendButtons.forEach((b) => {
+        b.classList.remove("selected");
+        b.setAttribute("aria-pressed", "false");
+      });
+
+      clearError();
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Enviar Avaliação";
+    }
+
+    surveyForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearError();
+
+      if (!selectedRating) {
+        showError("Por favor, selecione uma nota de 1 a 5 antes de enviar.");
+        return;
+      }
+
+      if (!selectedRecommend) {
+        showError("Por favor, informe se você recomendaria para um amigo.");
+        return;
+      }
+
+      if (!URL_SCRIPT || URL_SCRIPT === "COLE_SUA_URL_AQUI" || URL_SCRIPT === "COLE_SUA_URL_A_AQUI") {
+        showError("Configure a constante URL_SCRIPT no código com a URL do seu Google Apps Script.");
+        return;
+      }
+
+      const payload = {
+        nota: selectedRating,
+        recomendaria: selectedRecommend,
+        comentario: comentarioInput.value.trim()
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Enviando...";
+
+      try {
+        await fetch(URL_SCRIPT, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        formContainer.classList.add("hidden");
+        thankYouContainer.classList.add("visible");
+      } catch (error) {
+        showError("Não foi possível enviar sua avaliação. Tente novamente em instantes.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Enviar Avaliação";
+      }
+    });
+
+    newResponseBtn.addEventListener("click", () => {
+      resetForm();
+      thankYouContainer.classList.remove("visible");
+      formContainer.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
